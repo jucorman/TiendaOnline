@@ -21,3 +21,5 @@ npm run dev
 ```
 
 Necesita `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en `.env.local`.
+
+Para revisar las pantallas sin base de datos, usa `VITRINA_DEMO=1`: la app muestra fichas de ejemplo en `/tienda/huevos-dona-rosa` y `/tienda/costuras-marta`. En ese modo, `?estado=pedido` y `?estado=hoja` muestran un pedido armado.
