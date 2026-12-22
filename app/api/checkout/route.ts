@@ -1,5 +1,6 @@
 import { MercadoPagoConfig, Preference } from 'mercadopago'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 
 const mp = new MercadoPagoConfig({
@@ -79,7 +80,9 @@ export async function POST(request: Request) {
       (acc, i) => acc + i.price * i.quantity, 0
     )
 
-    await supabase.from('orders').insert({
+    // Los pedidos solo los crea el servidor, con la clave de servicio.
+    const admin = createAdminClient()
+    const { error: orderError } = await admin.from('orders').insert({
       store_id: storeId,
       mp_preference_id: preferenceId,
       status: 'pending',
@@ -87,6 +90,11 @@ export async function POST(request: Request) {
       items: orderItems,
       buyer_email: buyerEmail ?? null,
     })
+
+    if (orderError) {
+      console.error('Error guardando el pedido:', orderError)
+      return NextResponse.json({ error: 'Error interno' }, { status: 500 })
+    }
 
     return NextResponse.json({ preferenceId, initPoint })
   } catch (error) {

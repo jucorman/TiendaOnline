@@ -13,7 +13,7 @@ export default async function TiendaPage(props: any) {
 
   // Buscar la tienda por slug
   const { data: store, error: storeError } = await supabase
-    .from('stores')
+    .from('tiendas_publicas')
     .select('*')
     .eq('slug', slug)
     .single()

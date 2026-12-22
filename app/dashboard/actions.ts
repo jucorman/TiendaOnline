@@ -24,30 +24,29 @@ export async function upsertStore(formData: FormData) {
       .replace(/^-|-$/g, '') // Elimina guiones al inicio/final
       || 'tienda'
 
+    // Buscar si ya existe una tienda para este usuario
+    const { data: existingStore } = await supabase
+      .from('stores')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
     // Evitar que dos tiendas compartan la misma dirección pública:
     // si el nombre ya está tomado por otra tienda, se agrega -2, -3, etc.
     const { data: taken } = await supabase
-      .from('stores')
-      .select('slug')
+      .from('tiendas_publicas')
+      .select('id, slug')
       .like('slug', `${baseSlug}%`)
-      .neq('user_id', user.id)
 
-    const takenSlugs = new Set((taken ?? []).map((s) => s.slug))
+    const takenSlugs = new Set(
+      (taken ?? []).filter((s) => s.id !== existingStore?.id).map((s) => s.slug)
+    )
     let slug = baseSlug
     for (let n = 2; takenSlugs.has(slug); n++) {
       slug = `${baseSlug}-${n}`
     }
     const description = formData.get('description') as string
     const whatsapp = formData.get('whatsapp') as string
-
-    console.log('📝 Buscando tienda existente para user:', user.id)
-
-    // Buscar si ya existe una tienda para este usuario
-    const { data: existingStore, error: fetchError } = await supabase
-      .from('stores')
-      .select('id')
-      .eq('user_id', user.id)
-      .single()
 
     let data, error
 

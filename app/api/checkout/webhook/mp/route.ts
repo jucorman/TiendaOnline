@@ -1,5 +1,5 @@
 import { MercadoPagoConfig, Payment } from 'mercadopago'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 
 const mp = new MercadoPagoConfig({
@@ -26,7 +26,8 @@ export async function POST(request: Request) {
     const status = paymentData.status // approved | rejected | pending
 
     // Actualizar la orden en Supabase
-    const supabase = await createClient()
+    // Solo el servidor actualiza pedidos, con la clave de servicio.
+    const supabase = createAdminClient()
     await supabase
       .from('orders')
       .update({
