@@ -7,11 +7,6 @@ export function StoreForm({ store }: { store: any }) {
   const [state, formAction, isPending] = useActionState(
     async (prevState: any, formData: FormData) => {
       try {
-        console.log('Enviando datos del formulario:', {
-          name: formData.get('name'),
-          description: formData.get('description'),
-          whatsapp: formData.get('whatsapp'),
-        })
         await upsertStore(formData)
         return { error: null, success: true }
       } catch (error) {

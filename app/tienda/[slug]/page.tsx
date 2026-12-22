@@ -7,7 +7,6 @@ export default async function TiendaPage(props: any) {
   const params = await Promise.resolve(props.params)
   const slug = params.slug
 
-  console.log('🔍 Buscando tienda con slug:', slug)
 
   const supabase = await createClient()
 
@@ -18,11 +17,7 @@ export default async function TiendaPage(props: any) {
     .eq('slug', slug)
     .single()
 
-  console.log('Store encontrada:', store)
-  console.log('Store error:', storeError)
-
   if (!store || storeError) {
-    console.log('❌ Tienda no encontrada')
     notFound()
   }
 

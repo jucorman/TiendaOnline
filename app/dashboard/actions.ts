@@ -25,8 +25,6 @@ export async function upsertStore(formData: FormData) {
     const description = formData.get('description') as string
     const whatsapp = formData.get('whatsapp') as string
 
-    console.log('📝 Buscando tienda existente para user:', user.id)
-
     // Buscar si ya existe una tienda para este usuario
     const { data: existingStore, error: fetchError } = await supabase
       .from('stores')
@@ -38,7 +36,6 @@ export async function upsertStore(formData: FormData) {
 
     if (existingStore) {
       // Si existe, actualizar
-      console.log('📝 Actualizando tienda existente:', existingStore.id)
       const result = await supabase
         .from('stores')
         .update({
@@ -54,7 +51,6 @@ export async function upsertStore(formData: FormData) {
       error = result.error
     } else {
       // Si no existe, crear
-      console.log('📝 Creando nueva tienda')
       const result = await supabase
         .from('stores')
         .insert({
@@ -75,7 +71,6 @@ export async function upsertStore(formData: FormData) {
       throw new Error(`Error: ${error.message}`)
     }
 
-    console.log('✅ Tienda guardada:', data)
     revalidatePath('/dashboard', 'layout')
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Error desconocido'
@@ -106,44 +101,28 @@ export async function addProduct(formData: FormData) {
     let image_url = null
     const image = formData.get('image') as File
 
-    console.log('📸 Procesando producto:')
-    console.log('  - Nombre:', formData.get('name'))
-    console.log('  - Precio:', formData.get('price'))
-    console.log('  - Imagen recibida:', image ? `${image.name} (${image.size} bytes, tipo: ${image.type})` : 'NO RECIBIDA')
-
     if (image && image.size > 0) {
       const ext = image.name.split('.').pop()
       const fileName = `${store.id}/${Date.now()}.${ext}`
 
-      console.log('📤 Intentando subir imagen a path:', `productos/${fileName}`)
-
-      const { error: uploadError, data: uploadData } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('productos')
         .upload(fileName, image, {
           cacheControl: '3600',
           upsert: false
         })
 
-      console.log('Upload response:', { uploadError, uploadData })
-
       if (uploadError) {
         console.error('❌ Error al subir imagen:', uploadError)
         throw new Error(`Error al subir imagen: ${uploadError.message}`)
       }
-
-      console.log('✅ Imagen subida exitosamente')
 
       const { data: urlData } = supabase.storage
         .from('productos')
         .getPublicUrl(fileName)
 
       image_url = urlData.publicUrl
-      console.log('🔗 URL pública generada:', image_url)
-    } else {
-      console.warn('⚠️ No hay imagen o está vacía')
     }
-
-    console.log('💾 Guardando producto en base de datos con image_url:', image_url)
 
     const { data, error } = await supabase.from('products').insert({
       store_id: store.id,
@@ -158,7 +137,6 @@ export async function addProduct(formData: FormData) {
       throw new Error(`Error: ${error.message}`)
     }
 
-    console.log('✅ Producto guardado:', data)
     revalidatePath('/dashboard', 'layout')
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Error desconocido'

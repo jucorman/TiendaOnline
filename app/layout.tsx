@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mi Ecommerce - Plataforma de Tiendas",
-  description: "Explora las mejores tiendas y productos locales",
+  title: "TiendaOnline · Vitrina de Ovalle",
+  description: "Lo que venden tus vecinos por WhatsApp e Instagram, en un solo lugar",
 };
 
 export default function RootLayout({

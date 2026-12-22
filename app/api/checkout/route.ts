@@ -16,7 +16,6 @@ export async function POST(request: Request) {
 
     const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
     const siteUrl = rawSiteUrl.trim()
-    console.log('🔗 URL Base para Mercado Pago:', siteUrl)
 
     // Crear preferencia en Mercado Pago
     const preference = new Preference(mp)

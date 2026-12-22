@@ -1,0 +1,81 @@
+/*
+ * Tokens de diseño de TiendaOnline.
+ *
+ * Fuente: variables del archivo de Figma "TiendaOnline · Flujos MVP"
+ * (colecciones color/, space/, radius/ y estilos de texto WF/), leídas el 22-12-2026.
+ * Los tokens marcados como "nuevo" aún no existen en Figma y conviene crearlos allá.
+ *
+ * Este es el único archivo con valores de color. Los componentes usan las clases
+ * que Tailwind genera de estos tokens (bg-surface, text-text-muted, rounded-12,
+ * text-cuerpo, etc.), nunca colores directos.
+ */
+
+@theme {
+  /* Color · Figma color/* */
+  --color-bg: #ffffff;
+  --color-surface: #f6f6f7;
+  --color-surface-strong: #e5e5e8;
+  --color-border: #d6d6db;
+  --color-text: #1c1c21;
+  --color-text-muted: #6e6e78;
+  --color-accent: #2563eb;
+  --color-on-accent: #ffffff;
+  --color-success: #179959;
+  --color-warning: #d97805;
+  --color-note: #fff5c7;
+  --color-mercadopago: #009ee3;
+
+  /* Color · nuevo */
+  --color-whatsapp: #1a7f4b;     /* botón "Pedir por WhatsApp"; contraste 5,0 con on-accent */
+  --color-danger: #c62828;       /* "se acabó", errores; contraste 5,6 sobre bg */
+
+  /* Estado de un producto, ligado a los tokens de arriba */
+  --color-stock-hay: var(--color-success);
+  --color-stock-pocos: var(--color-warning);
+  --color-stock-agotado: var(--color-danger);
+
+  /*
+   * Espaciado · Figma space/*
+   * Tailwind multiplica --spacing: p-1 = space/4, p-2 = space/8, p-3 = space/12,
+   * p-4 = space/16, p-6 = space/24, p-8 = space/32, p-16 = space/64.
+   */
+  --spacing: 4px;
+
+  /* Radio · Figma radius/* (clases rounded-8, rounded-12, rounded-16, rounded-full) */
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-full: 999px;
+
+  /* Tipografía · Figma estilos WF/* con Geist */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-display: 40px;          /* WF/Flujo */
+  --text-display--line-height: 48px;
+  --text-display--font-weight: 700;
+
+  --text-titulo: 20px;           /* WF/Título */
+  --text-titulo--line-height: 28px;
+  --text-titulo--font-weight: 600;
+
+  --text-paso: 18px;             /* WF/Paso */
+  --text-paso--line-height: 24px;
+  --text-paso--font-weight: 600;
+
+  --text-precio: 16px;           /* WF/Precio */
+  --text-precio--line-height: 22px;
+  --text-precio--font-weight: 700;
+
+  --text-subtitulo: 15px;        /* WF/Subtítulo */
+  --text-subtitulo--line-height: 20px;
+  --text-subtitulo--font-weight: 600;
+
+  --text-cuerpo: 14px;           /* WF/Cuerpo */
+  --text-cuerpo--line-height: 20px;
+  --text-cuerpo--font-weight: 400;
+
+  --text-etiqueta: 12px;         /* WF/Etiqueta */
+  --text-etiqueta--line-height: 16px;
+  --text-etiqueta--font-weight: 500;
+}

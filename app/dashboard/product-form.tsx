@@ -8,15 +8,6 @@ export function ProductForm() {
   const [state, formAction, isPending] = useActionState(
     async (prevState: any, formData: FormData) => {
       try {
-        const file = formData.get('image') as File
-        if (file && file.size > 0) {
-          console.log('📸 Imagen seleccionada:', {
-            name: file.name,
-            size: file.size,
-            type: file.type,
-          })
-        }
-
         await addProduct(formData)
         setPreview(null)
         return { error: null, success: true }
