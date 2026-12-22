@@ -31,6 +31,7 @@ export default async function TiendaPage(props: any) {
     .from('products')
     .select('*')
     .eq('store_id', store.id)
+    .eq('active', true)
     .order('created_at', { ascending: false })
 
   return (

@@ -10,9 +10,39 @@ export async function POST(request: Request) {
   try {
     const { items, storeId, buyerEmail } = await request.json()
 
-    if (!items?.length || !storeId) {
+    if (!Array.isArray(items) || !items.length || typeof storeId !== 'string') {
       return NextResponse.json({ error: 'Datos incompletos' }, { status: 400 })
     }
+
+    // El navegador solo manda qué productos y cuántos. El precio y el nombre
+    // se leen desde la base de datos para que nadie pueda cambiarlos.
+    const requested = new Map<string, number>()
+    for (const item of items) {
+      const quantity = Math.floor(Number(item?.quantity))
+      if (typeof item?.id !== 'string' || !Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
+        return NextResponse.json({ error: 'Datos incompletos' }, { status: 400 })
+      }
+      requested.set(item.id, (requested.get(item.id) ?? 0) + quantity)
+    }
+
+    const supabase = await createClient()
+    const { data: products, error: productsError } = await supabase
+      .from('products')
+      .select('id, name, price')
+      .eq('store_id', storeId)
+      .eq('active', true)
+      .in('id', [...requested.keys()])
+
+    if (productsError || !products || products.length !== requested.size) {
+      return NextResponse.json({ error: 'Producto no disponible' }, { status: 400 })
+    }
+
+    const orderItems = products.map((p) => ({
+      id: p.id,
+      name: p.name,
+      price: Number(p.price),
+      quantity: requested.get(p.id)!,
+    }))
 
     const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
     const siteUrl = rawSiteUrl.trim()
@@ -22,7 +52,7 @@ export async function POST(request: Request) {
     const preference = new Preference(mp)
     const preferenceResponse = await preference.create({
       body: {
-        items: items.map((item: any) => ({
+        items: orderItems.map((item) => ({
           id: item.id,
           title: item.name,
           quantity: item.quantity,
@@ -45,9 +75,8 @@ export async function POST(request: Request) {
     const initPoint = preferenceResponse.init_point
 
     // Guardar la orden en Supabase con estado pendiente
-    const supabase = await createClient()
-    const total = items.reduce(
-      (acc: number, i: any) => acc + i.price * i.quantity, 0
+    const total = orderItems.reduce(
+      (acc, i) => acc + i.price * i.quantity, 0
     )
 
     await supabase.from('orders').insert({
@@ -55,7 +84,7 @@ export async function POST(request: Request) {
       mp_preference_id: preferenceId,
       status: 'pending',
       total,
-      items,
+      items: orderItems,
       buyer_email: buyerEmail ?? null,
     })
 

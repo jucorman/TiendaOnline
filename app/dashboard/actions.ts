@@ -14,7 +14,7 @@ export async function upsertStore(formData: FormData) {
     const name = formData.get('name') as string
     if (!name) throw new Error('El nombre es requerido')
 
-    const slug = name
+    const baseSlug = name
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '') // Elimina acentos
@@ -22,6 +22,21 @@ export async function upsertStore(formData: FormData) {
       .replace(/[^a-z0-9-]/g, '')
       .replace(/-+/g, '-') // Elimina guiones duplicados
       .replace(/^-|-$/g, '') // Elimina guiones al inicio/final
+      || 'tienda'
+
+    // Evitar que dos tiendas compartan la misma dirección pública:
+    // si el nombre ya está tomado por otra tienda, se agrega -2, -3, etc.
+    const { data: taken } = await supabase
+      .from('stores')
+      .select('slug')
+      .like('slug', `${baseSlug}%`)
+      .neq('user_id', user.id)
+
+    const takenSlugs = new Set((taken ?? []).map((s) => s.slug))
+    let slug = baseSlug
+    for (let n = 2; takenSlugs.has(slug); n++) {
+      slug = `${baseSlug}-${n}`
+    }
     const description = formData.get('description') as string
     const whatsapp = formData.get('whatsapp') as string
 
